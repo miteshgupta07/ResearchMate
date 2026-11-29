@@ -132,14 +132,25 @@ jobs:
 
       - name: Smoke Test Backend
         run: |
-          for i in {1..12}; do
-            if curl --fail --silent --show-error --max-time 10 https://api.researchmate.me/health; then
+          echo "Waiting for backend initialization..."
+          sleep 30
+
+          for i in {1..10}; do
+            echo "Backend health check: attempt $i/10"
+
+            if curl --fail --silent --show-error \
+              --connect-timeout 5 \
+              --max-time 10 \
+              https://api.researchmate.me/health; then
+              echo ""
               echo "Backend is healthy."
               exit 0
             fi
 
-            echo "Backend not ready. Retrying in 5 seconds..."
-            sleep 5
+            if [ "$i" -lt 10 ]; then
+              echo "Backend not ready. Retrying in 30 seconds..."
+              sleep 30
+            fi
           done
 
           echo "Backend health check failed."
